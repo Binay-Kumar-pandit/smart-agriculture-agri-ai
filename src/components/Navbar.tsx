@@ -70,7 +70,7 @@ export default function Navbar({
 
   const location = useLocation()
   const navigate = useNavigate()
-  const { connected, loading, error, alerts } = useSensors()
+  const { connected, esp32Online, loading, error, alerts } = useSensors()
 
   const pageTitle = pageTitles[location.pathname] ?? 'Agri AI'
   const hasWarning = alerts.some((item) => item.severity === 'warning')
@@ -152,6 +152,20 @@ export default function Navbar({
         </div>
 
         <div className="topbar-right">
+          <div
+            className={`system-status ${!esp32Online ? 'connection-error' : ''}`}
+            title={
+              esp32Online
+                ? 'ESP32 uploaded within the last 2.5 minutes'
+                : 'ESP32 has not uploaded in the last 2.5 minutes'
+            }
+          >
+            <span
+              className={`status-pulse ${!esp32Online ? 'status-error' : ''}`}
+            />
+            <span>{esp32Online ? 'ESP32 ONLINE' : 'ESP32 OFFLINE'}</span>
+          </div>
+
           <div
             className={`system-status ${error ? 'connection-error' : ''}`}
             title={
