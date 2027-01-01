@@ -252,34 +252,60 @@ export default function Settings() {
     configured: boolean
     provider: string | null
     model: string | null
+    diagnostic: string | null
   }>({
     checked: false,
     configured: false,
     provider: null,
     model: null,
+    diagnostic: null,
   })
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     let active = true
     fetch('/api/chat')
-      .then((res) => (res.ok ? res.json() : null))
+      .then(async (res) => {
+        const contentType = res.headers.get('content-type') || ''
+        if (!contentType.includes('application/json')) {
+          return {
+            __diagnostic:
+              'Cloudflare Pages Function /api/chat is not active (server returned HTML instead of JSON). In Cloudflare Pages Settings -> Build, set Root directory to "agri-ai" so functions/api/chat.ts deploys.',
+          }
+        }
+        return res.json()
+      })
       .then((data) => {
         if (!active || !data) return
+        if (data.__diagnostic) {
+          setAiStatus({
+            checked: true,
+            configured: false,
+            provider: null,
+            model: null,
+            diagnostic: data.__diagnostic,
+          })
+          return
+        }
         setAiStatus({
           checked: true,
           configured: Boolean(data.configured),
           provider: data.provider ?? null,
           model: data.model ?? null,
+          diagnostic: data.configured
+            ? null
+            : 'Endpoint /api/chat is active, but GROQ_API_KEY or OPENAI_API_KEY is missing in Production environment variables.',
         })
       })
-      .catch(() => {
+      .catch((err) => {
         if (active) {
           setAiStatus({
             checked: true,
             configured: false,
             provider: null,
             model: null,
+            diagnostic:
+              err instanceof Error ? err.message : 'Unable to reach /api/chat.',
           })
         }
       })
@@ -386,7 +412,8 @@ export default function Settings() {
             <p>
               {aiStatus.configured
                 ? `Connected securely on server via ${aiStatus.provider} (${aiStatus.model}). Strictly scoped to agriculture and farm sensor data.`
-                : 'Add GROQ_API_KEY or OPENAI_API_KEY in .env.local (without VITE_ prefix) or Cloudflare Pages Secrets to enable live generative AI chat.'}
+                : aiStatus.diagnostic ||
+                  'Add GROQ_API_KEY or OPENAI_API_KEY in Cloudflare Pages Production Secrets and redeploy.'}
             </p>
             <div className="settings-meta">
               <span>
