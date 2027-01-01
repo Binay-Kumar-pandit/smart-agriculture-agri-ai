@@ -439,17 +439,31 @@ export default function Assistant() {
         }),
       })
 
-      const data = (await response.json()) as {
-        ok?: boolean
-        reply?: string
+      const contentType = response.headers.get('content-type') || ''
+      let data: { ok?: boolean; reply?: string; error?: string; code?: string } = {}
+      if (contentType.includes('application/json')) {
+        data = (await response.json()) as {
+          ok?: boolean
+          reply?: string
+          error?: string
+          code?: string
+        }
       }
 
-      const replyText =
-        response.ok && data.ok && data.reply
-          ? data.reply
-          : generateLocalSensorReply(content, readings, latest)
-
-      if (response.ok && data.ok) setAiReady(true)
+      let replyText: string
+      if (response.ok && data.ok && data.reply) {
+        replyText = data.reply
+        setAiReady(true)
+      } else {
+        const reason = !contentType.includes('application/json')
+          ? 'Cloudflare `/api/chat` Function is not active (returned HTML instead of JSON).'
+          : data.error || `AI endpoint returned HTTP ${response.status}.`
+        replyText = [
+          `> **AI Backend Notice:** ${reason}`,
+          '',
+          generateLocalSensorReply(content, readings, latest),
+        ].join('\n')
+      }
 
       setMessages((current) => [
         ...current,
