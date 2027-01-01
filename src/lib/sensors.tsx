@@ -31,6 +31,14 @@ export function SensorProvider({ children }: { children: ReactNode }) {
     'idle' | 'subscribed' | 'error'
   >('idle')
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null)
+  const [nowMs, setNowMs] = useState<number>(() => Date.now())
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now())
+    }, 15000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   const fetchReadings = useCallback(async (isManual = false) => {
     const client = supabase
@@ -140,6 +148,12 @@ export function SensorProvider({ children }: { children: ReactNode }) {
 
   const latest = readings[readings.length - 1] ?? null
 
+  const esp32Online = useMemo(() => {
+    if (!connected || !latest) return false
+    const ageMs = nowMs - new Date(latest.recorded_at).getTime()
+    return Number.isFinite(ageMs) && ageMs <= 150000
+  }, [connected, latest, nowMs])
+
   const environment = useMemo(() => analyzeEnvironment(latest), [latest])
   const alerts = useMemo(
     () => buildAlerts(latest, error, isSupabaseConfigured, lastSyncedAt),
@@ -158,6 +172,7 @@ export function SensorProvider({ children }: { children: ReactNode }) {
       refreshing,
       error,
       connected,
+      esp32Online,
       realtimeStatus,
       lastSyncedAt,
       environment,
@@ -171,6 +186,7 @@ export function SensorProvider({ children }: { children: ReactNode }) {
       refreshing,
       error,
       connected,
+      esp32Online,
       realtimeStatus,
       lastSyncedAt,
       environment,
