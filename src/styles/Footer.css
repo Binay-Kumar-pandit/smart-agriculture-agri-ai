@@ -1,0 +1,138 @@
+
+/* ========================================
+   AGRI AI — FOOTER
+======================================== */
+
+.app-footer {
+  width: 100%;
+  min-height: 68px;
+  padding: 18px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  background: rgba(13, 28, 21, 0.72);
+  border-top: 1px solid rgba(163, 230, 53, 0.09);
+
+  color: #8fa397;
+  font-size: 12px;
+  font-weight: 450;
+  letter-spacing: 0.15px;
+
+  transition:
+    background 250ms ease,
+    border-color 250ms ease;
+}
+
+.footer-left,
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.footer-left svg {
+  flex-shrink: 0;
+  color: #a3e635;
+  transition:
+    transform 350ms ease,
+    color 250ms ease;
+}
+
+.footer-left:hover svg {
+  color: #bef264;
+  transform: rotate(-12deg) scale(1.12);
+}
+
+.footer-left span:first-of-type {
+  color: #c0cec4;
+  font-weight: 600;
+}
+
+.footer-left i {
+  color: #526b5b;
+  font-style: normal;
+}
+
+.footer-right {
+  color: #72877a;
+  transition: color 250ms ease;
+}
+
+.footer-right:hover {
+  color: #c0cec4;
+}
+
+.footer-star {
+  color: #a3e635;
+  font-size: 17px;
+  line-height: 1;
+  display: inline-block;
+  animation: footerStarPulse 3s ease-in-out infinite;
+}
+
+/* Subtle decorative animation */
+@keyframes footerStarPulse {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.75;
+  }
+
+  50% {
+    transform: rotate(45deg) scale(1.15);
+    opacity: 1;
+  }
+}
+
+/* Tablet */
+@media (max-width: 850px) {
+  .app-footer {
+    padding: 17px 22px;
+    min-height: 64px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .app-footer {
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 19px 14px;
+    text-align: center;
+  }
+
+  .footer-left,
+  .footer-right {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .footer-left {
+    gap: 7px;
+  }
+
+  .footer-right {
+    font-size: 11px;
+  }
+}
+
+/* Small screens */
+@media (max-width: 360px) {
+  .app-footer {
+    font-size: 10px;
+    gap: 8px;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .app-footer,
+  .footer-left svg,
+  .footer-right,
+  .footer-star {
+    animation: none !important;
+    transition: none !important;
+  }
+}
