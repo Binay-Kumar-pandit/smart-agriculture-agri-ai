@@ -32,6 +32,7 @@ export interface SensorContextValue {
   refreshing: boolean
   error: string
   connected: boolean
+  esp32Online: boolean
   realtimeStatus: 'idle' | 'subscribed' | 'error'
   lastSyncedAt: string | null
   environment: EnvironmentState
