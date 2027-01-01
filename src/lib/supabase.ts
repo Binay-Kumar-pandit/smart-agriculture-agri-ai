@@ -10,8 +10,11 @@ export interface SensorReading {
   recorded_at: string
 }
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+const cleanEnv = (value: string | undefined) =>
+  value?.trim().replace(/^['"]|['"]$/g, '') || ''
+
+const supabaseUrl = cleanEnv(import.meta.env.VITE_SUPABASE_URL)
+const supabaseKey = cleanEnv(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY)
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseKey)
 
