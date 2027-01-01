@@ -140,8 +140,13 @@ export function SensorProvider({ children }: { children: ReactNode }) {
         }
       })
 
+    const pollTimer = window.setInterval(() => {
+      if (active) void fetchReadings(false)
+    }, 10000)
+
     return () => {
       active = false
+      window.clearInterval(pollTimer)
       void client.removeChannel(channel)
     }
   }, [fetchReadings])
