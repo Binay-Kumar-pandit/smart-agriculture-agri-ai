@@ -58,7 +58,27 @@ export default {
 
     if (url.pathname === '/api/chat') {
       const stringEnv = await resolveEnvStrings(env)
-      return handleChatRequest(request, stringEnv)
+      const response = await handleChatRequest(request, stringEnv)
+
+      if (request.method === 'GET') {
+        const body = (await response.json()) as Record<string, unknown>
+        return new Response(
+          JSON.stringify({
+            ...body,
+            diag: {
+              envKeys: Object.keys(env),
+              groqType: typeof env.GROQ_API_KEY,
+              hasGroq: Boolean(env.GROQ_API_KEY),
+            },
+          }),
+          {
+            status: response.status,
+            headers: response.headers,
+          }
+        )
+      }
+
+      return response
     }
 
     if (env.ASSETS) {
